@@ -1,0 +1,56 @@
+import MainSlidesshow from '@/presentation/components/movies/MainSlidesshow';
+import MoviesHorizontalList from '@/presentation/components/movies/MoviesHorizontalList';
+import { useMovies } from '@/presentation/hooks/useMovies';
+import React from 'react';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+const HomeScreen = () => {
+
+    const safeArea = useSafeAreaInsets();
+    const { nowPlayingQuery, popularQuery, topRatedQuery, upcomingQuery } = useMovies();
+
+    if (nowPlayingQuery.isLoading) {
+        return (
+            <View className="justify-center items-center flex-1">
+                <ActivityIndicator color="purple" size={40} />
+            </View>
+        )
+    }
+
+    return (
+
+        <ScrollView >
+            <View className="mt-2 pb-10" style={{ paddingTop: safeArea.top }}>
+                <Text className="text-3xl font-bold px-4 mb-2">MoviesApp</Text>
+
+                {/* Carousel */}
+                <MainSlidesshow movies={nowPlayingQuery.data ?? []} />
+
+                {/* Popular */}
+                <MoviesHorizontalList title="Populares"
+                    movies={popularQuery.data ?? []}
+                    className='mb-5'
+                />
+
+                {/* Top rated */}
+                <MoviesHorizontalList title="Mejor Calificadas"
+                    movies={topRatedQuery.data?.pages.flat() ?? []}
+                    className='mb-5'
+                    loadNextPage={topRatedQuery.fetchNextPage}
+
+                />
+
+                {/* Top rated */}
+                <MoviesHorizontalList title="Proximamente en cines"
+                    movies={upcomingQuery.data ?? []}
+                    className='mb-5'
+                />
+            </View>
+
+        </ScrollView>
+
+    )
+}
+
+export default HomeScreen
